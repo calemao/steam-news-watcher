@@ -1,6 +1,7 @@
 import json
 import os
 import urllib.request
+from datetime import datetime
 
 
 def ler_jogos(caminho):
@@ -34,12 +35,41 @@ def salvar_vistos(caminho, vistos):
     with open(caminho, "w", encoding="utf-8") as arquivo:
         json.dump(list(vistos), arquivo, ensure_ascii=False, indent=4)
 
+
 def separar_novas(noticias, vistos):
     novas = []
     for noticia in noticias:
         if noticia["gid"] not in vistos:
             novas.append(noticia)
     return novas
+
+
+PASTA_AVISOS = "avisos"
+
+
+def gravar_aviso(jogo, noticia):
+    os.makedirs(PASTA_AVISOS, exist_ok=True)
+    momento = datetime.fromtimestamp(noticia["date"])
+    data = datetime.fromtimestamp(noticia["date"]).strftime("%Y-%m-%d")
+    hora = momento.strftime("%H:%M")
+    caminho = os.path.join(PASTA_AVISOS, f"{data} - {noticia['gid']}.md")
+    texto = f"""---
+jogo: {jogo["nome"]}
+data: {data} {hora}
+--- 
+
+
+
+# {noticia["title"]}
+
+{noticia["contents"]}
+
+Link: {noticia["url"]}
+"""
+
+    with open(caminho, "w", encoding="utf-8") as arquivo:
+        arquivo.write(texto)
+
 
 CAMINHO_VISTOS = "vistos.json"
 
@@ -56,5 +86,6 @@ for jogo in lista:
         vistos.add(noticia["gid"])
         if not primeira_vez:
             print("NOVA:", noticia["title"])
+            gravar_aviso(jogo, noticia)
 
 salvar_vistos(CAMINHO_VISTOS, vistos)
