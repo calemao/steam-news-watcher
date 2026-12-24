@@ -56,11 +56,35 @@ def salvar_json(caminho, dados):
     with open(caminho, "w", encoding="utf-8") as arquivo:
         json.dump(dados, arquivo, ensure_ascii=False, indent=4)
 
+CAMINHO_JOGOS = "jogos.json"
+
+def ler_json(caminho):
+    if not os.path.exists(caminho):
+        return []
+    with open(caminho, encoding="utf-8") as arquivo:
+        return json.load(arquivo)
+    
+def juntar_jogos(existentes, novos): 
+    ids_existentes =set()
+    for jogo in existentes:
+        ids_existentes.add(jogo["appid"])
+    todos = list(existentes)
+    adicionados = []
+    for jogo in novos: 
+        if jogo["appid"] not in ids_existentes:
+            todos.append({"nome": jogo["nome"], "appid": jogo["appid"]})
+            adicionados.append(jogo["nome"])
+    return todos, adicionados
+
+
 
 # Teste
 jogos = buscar_jogos(chave, steam_id)
 escolhidos = ordenar_por_horas(filtrar_por_horas(jogos, HORAS_MINIMAS))
 salvar_json(CAMINHO_SAIDA, escolhidos)
-print(
-    f"{len(escolhidos)} de {len(jogos)} jogos com {HORAS_MINIMAS} h ou mais gravados em {CAMINHO_SAIDA}"
-)
+existentes = ler_json(CAMINHO_JOGOS)
+todos, adicionados = juntar_jogos(existentes, escolhidos)
+salvar_json(CAMINHO_JOGOS, todos)
+print(f"{len(adicionados)} jogos novos adicionados a {CAMINHO_JOGOS}:")
+for nome in adicionados:
+    print(" -", nome)
