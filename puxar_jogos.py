@@ -24,7 +24,6 @@ def buscar_jogos(chave, steam_id):
     return dados["response"]["games"]
 
 
-chave, steam_id = ler_credenciais()
 HORAS_MINIMAS = 12
 CAMINHO_SAIDA = "jogos_steam.json"
 
@@ -78,13 +77,19 @@ def juntar_jogos(existentes, novos):
 
 
 
-# Teste
-jogos = buscar_jogos(chave, steam_id)
-escolhidos = ordenar_por_horas(filtrar_por_horas(jogos, HORAS_MINIMAS))
-salvar_json(CAMINHO_SAIDA, escolhidos)
-existentes = ler_json(CAMINHO_JOGOS)
-todos, adicionados = juntar_jogos(existentes, escolhidos)
-salvar_json(CAMINHO_JOGOS, todos)
-print(f"{len(adicionados)} jogos novos adicionados a {CAMINHO_JOGOS}:")
-for nome in adicionados:
-    print(" -", nome)
+def main():
+    chave, steam_id = ler_credenciais()
+    jogos = buscar_jogos(chave, steam_id)
+    escolhidos = ordenar_por_horas(filtrar_por_horas(jogos, HORAS_MINIMAS))
+    salvar_json(CAMINHO_SAIDA, escolhidos)
+    print(f"{len(escolhidos)} de {len(jogos)} jogos com {HORAS_MINIMAS} h ou mais gravados em {CAMINHO_SAIDA}")
+    existentes = ler_json(CAMINHO_JOGOS)
+    todos, adicionados = juntar_jogos(existentes, escolhidos)
+    salvar_json(CAMINHO_JOGOS, todos)
+    print(f"{len(adicionados)} jogos novos adicionados a {CAMINHO_JOGOS}:")
+    for nome in adicionados:
+        print(" -", nome)
+
+
+if __name__ == "__main__":
+    main()
