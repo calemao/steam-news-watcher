@@ -7,20 +7,16 @@ import urllib.error
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import ThreadPoolExecutor
 
+
 def ler_jogos(caminho):
     with open(caminho, encoding="utf-8") as arquivo:
         jogos = json.load(arquivo)
     return jogos
 
 
-lista = ler_jogos("jogos.json")
-## for jogo in lista:
-##    print(jogo["nome"], "->", jogo["appid"])
-
-
 def buscar_noticias(appid):
     url = f"https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid={appid}&count=3&maxlength=200"
-    with urllib.request.urlopen(url, timeout= 10) as resposta:
+    with urllib.request.urlopen(url, timeout=10) as resposta:
         texto = resposta.read().decode("utf-8")
 
     dados = json.loads(texto)
@@ -45,6 +41,7 @@ def separar_novas(noticias, vistos):
         if noticia["gid"] not in vistos:
             novas.append(noticia)
     return novas
+
 
 def buscar_seguro(jogo):
     try:
@@ -83,28 +80,34 @@ Link: {noticia["url"]}
 
 CAMINHO_VISTOS = "vistos.json"
 
-primeira_vez = not os.path.exists(CAMINHO_VISTOS)
-vistos = ler_vistos(CAMINHO_VISTOS)
 
-inicio = time.perf_counter()
+def main():
+    lista = ler_jogos("jogos.json")
+    primeira_vez = not os.path.exists(CAMINHO_VISTOS)
+    vistos = ler_vistos(CAMINHO_VISTOS)
 
-with ThreadPoolExecutor(max_workers=8) as executor:
-    resultados = list(executor.map(buscar_seguro, lista))
+    inicio = time.perf_counter()
 
-for jogo, noticias in zip(lista, resultados):
-    print("==", jogo["nome"], "==")
-    if noticias is None:
-        continue
-    oficiais = []
-    for noticia in noticias:
-        if noticia["feedname"] == "steam_community_announcements":
-            oficiais.append(noticia)
-    for noticia in separar_novas(oficiais, vistos):
-        vistos.add(noticia["gid"])
-        if not primeira_vez:
-            print("NOVA:", noticia["title"])
-            gravar_aviso(jogo, noticia)
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        resultados = list(executor.map(buscar_seguro, lista))
 
-salvar_vistos(CAMINHO_VISTOS, vistos)
-print(f"Tempo total: {time.perf_counter() - inicio:.1f} s")
+    for jogo, noticias in zip(lista, resultados):
+        print("==", jogo["nome"], "==")
+        if noticias is None:
+            continue
+        oficiais = []
+        for noticia in noticias:
+            if noticia["feedname"] == "steam_community_announcements":
+                oficiais.append(noticia)
+        for noticia in separar_novas(oficiais, vistos):
+            vistos.add(noticia["gid"])
+            if not primeira_vez:
+                print("NOVA:", noticia["title"])
+                gravar_aviso(jogo, noticia)
 
+    salvar_vistos(CAMINHO_VISTOS, vistos)
+    print(f"Tempo total: {time.perf_counter() - inicio:.1f} s")
+
+
+if __name__ == "__main__":
+    main()
