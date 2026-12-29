@@ -5,7 +5,6 @@ from datetime import datetime
 import time
 import urllib.error
 from concurrent.futures import ThreadPoolExecutor
-from concurrent.futures import ThreadPoolExecutor
 
 
 def ler_jogos(caminho):
@@ -82,6 +81,10 @@ CAMINHO_VISTOS = "vistos.json"
 
 
 def main():
+    if not os.path.exists("jogos.json"):
+        print("jogos.json não encontrado. Copie jogos.exemplo.json para jogos.json.")
+        raise SystemExit(1)
+
     lista = ler_jogos("jogos.json")
     primeira_vez = not os.path.exists(CAMINHO_VISTOS)
     vistos = ler_vistos(CAMINHO_VISTOS)
