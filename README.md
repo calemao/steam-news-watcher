@@ -1,10 +1,10 @@
 # steam-news-watcher
 
-A small Python script that watches the official Steam news of the games you follow and saves each new post as a Markdown note. No third-party libraries. Checking 100 games takes about 3 seconds.
+A small Python script that watches the official Steam news of the games you follow and saves each new post as a Markdown note. No third-party libraries. Checking 100 games takes about 3 seconds, and promotions are filtered out.
 
 > **Status:** work in progress (started on 2026-12-23). It is a learning project, built step by step and written by hand.
 
-**Contents:** [How it works](#how-it-works) · [Quick start](#quick-start) · [Usage](#usage) · [Import your Steam library](#import-your-steam-library-optional) · [Project files](#project-files) · [Troubleshooting](#troubleshooting) · [Known limitations](#known-limitations) · [Roadmap](#roadmap) · [Data and privacy](#data-and-privacy) · [Português](#português)
+**Contents:** [How it works](#how-it-works) · [Quick start](#quick-start) · [Usage](#usage) · [Import your Steam library](#import-your-steam-library-optional) · [Project files](#project-files) · [Run it every day](#run-it-every-day-windows) · [Tests](#tests) · [Troubleshooting](#troubleshooting) · [Known limitations](#known-limitations) · [Roadmap](#roadmap) · [Data and privacy](#data-and-privacy) · [Português](#português)
 
 ## How it works
 
@@ -12,7 +12,8 @@ A small Python script that watches the official Steam news of the games you foll
 2. Asks Steam's public news API for the latest news of each game (8 requests at the same time, 10 s timeout each).
 3. Keeps only the official announcements (`steam_community_announcements`).
 4. Compares them with `vistos.json`, the list of news already seen (identified by `gid`).
-5. Writes one Markdown note per new post in the `avisos/` folder.
+5. Skips promotions (sales, discounts, bundles, "% off") and posts whose title was already seen in the same run, which happens when a publisher sends the same announcement to several of its games.
+6. Writes one Markdown note per remaining new post in the `avisos/` folder.
 
 On the very first run (when `vistos.json` does not exist yet) everything is marked as seen and no notes are written, so you are not flooded with old news. From the second run on, only genuinely new posts generate notes.
 
@@ -49,6 +50,7 @@ python vigia.py
 - **Output:** one note per new post, named `avisos/YYYY-MM-DD - <gid>.md`, with front matter (`jogo`, `data`), the title, the summary and the link. The notes are plain Markdown, so they open fine in Obsidian or any editor.
 - **Console:** `== game ==` for each game checked, `NOVA: title` for each new post, and `Tempo total: N s` at the end.
 - **A game you add later:** its latest posts count as new on the next run and generate notes once. To avoid that, delete `vistos.json` before the run: it will be treated as a first run.
+- **Promotion filter:** controlled by `FILTRAR_PROMOCOES` (`True` by default) and the pattern `PADRAO_PROMOCAO` at the top of `vigia.py`. Set it to `False` to receive everything. Ignored posts are still marked as seen, and the number of ignored posts is printed at the end of the run.
 - `vistos.json` and `avisos/` are generated files and are ignored by Git.
 
 ## Import your Steam library (optional)
@@ -78,6 +80,29 @@ python puxar_jogos.py
 
 The key and the SteamID are read only from environment variables. The script never prints the request URL, because the URL contains the key.
 
+## Run it every day (Windows)
+
+`rodar_vigia.bat` runs `vigia.py` from its own folder and appends the console output to `vigia.log` (ignored by Git). Schedule it with the Windows Task Scheduler:
+
+```powershell
+schtasks /Create /SC DAILY /TN "Steam news watcher" /TR "C:\path\to\steam-news-watcher\rodar_vigia.bat" /ST 09:00
+```
+
+- Replace the path with the real folder of the project. Use `where python` to check that `python` is available in your PATH.
+- To check or run it by hand: `schtasks /Query /TN "Steam news watcher"` and `schtasks /Run /TN "Steam news watcher"`. To remove it: `schtasks /Delete /TN "Steam news watcher"`.
+- If your computer is off at the scheduled time, open the task in *Task Scheduler* → *Properties* → *Settings* and enable *Run task as soon as possible after a scheduled start is missed*.
+- Run `python vigia.py` once by hand first, so that `vistos.json` exists and the first scheduled run does not just "learn" the news.
+
+## Tests
+
+The core functions have automatic tests that need no internet and no Steam key:
+
+```powershell
+python -m unittest -v
+```
+
+`test_vigia.py` covers `separar_novas` and the promotion filter (`eh_promocao`); `test_puxar_jogos.py` covers `filtrar_por_horas`, `ordenar_por_horas` and `juntar_jogos`.
+
 ## Project files
 
 | File | What it is | In Git? |
@@ -85,14 +110,18 @@ The key and the SteamID are read only from environment variables. The script nev
 | `vigia.py` | The news watcher. Run it every time you want to check for news. | yes |
 | `puxar_jogos.py` | Imports your Steam library into `jogos.json` (optional). | yes |
 | `jogos.exemplo.json` | Example game list to copy from. | yes |
+| `rodar_vigia.bat` | Runs `vigia.py` and logs the output, for the Task Scheduler. | yes |
+| `test_vigia.py`, `test_puxar_jogos.py` | Automatic tests. | yes |
 | `jogos.json` | Your personal game list. | no (ignored) |
 | `vistos.json` | `gid` of every news item already seen. Delete it to start over. | no (ignored) |
 | `avisos/` | The generated Markdown notes. | no (ignored) |
 | `jogos_steam.json` | Report of the last library import. | no (ignored) |
+| `vigia.log` | Console output of the scheduled runs. | no (ignored) |
 
 ## Troubleshooting
 
 - **`jogos.json não encontrado`:** copy `jogos.exemplo.json` to `jogos.json` (see Quick start).
+- **The scheduled task does not run or writes nothing:** open `vigia.log`; check the path inside the task and that `python` is in the PATH (`where python`).
 - **A lot of `NOVA:` lines on a run that should be quiet:** `vistos.json` is missing or incomplete. Delete it and run once to rebuild it, then run again.
 - **`falhou: ...` for some games:** temporary network problem or a slow response. Run again; the game is retried automatically.
 - **`puxar_jogos.py` says the key or ID is missing:** set `STEAM_API_KEY` and `STEAM_ID`, then restart the terminal and the editor.
@@ -102,17 +131,17 @@ The key and the SteamID are read only from environment variables. The script nev
 ## Known limitations
 
 - Only the 3 latest news items of each game are checked, and the summary is cut at 200 characters (`count` and `maxlength` in the request URL).
-- Official announcements include sale and promotion posts, and the same announcement can appear for several games of one publisher, generating one note per game.
+- The promotion filter is based on words in the title, so it can miss an unusual promotion or, rarely, hide a real post that mentions a sale. Tune `PADRAO_PROMOCAO` if needed.
+- When the same announcement appears for several games, only one note is written, and it names the first game found.
 - Only games that exist on Steam are supported.
-- It runs when you run it. There is no built-in scheduler yet.
+- It has no scheduler of its own; use the Task Scheduler as described above.
 - Names of functions and variables are in Portuguese for now.
 
 ## Roadmap
 
-- Automatic tests (`unittest`) for the core functions.
-- Run once a day with the Windows Task Scheduler.
-- Filter promotions and duplicated announcements.
 - Rename functions and variables to English.
+- Choose the games to follow by name instead of `appid`.
+- Desktop notification for new posts.
 
 ## Data and privacy
 
@@ -122,7 +151,7 @@ Only public data is used, plus your own Steam library if you choose to import it
 
 ## Português
 
-Script em Python que acompanha as notícias oficiais da Steam dos jogos que você segue e grava cada novidade como uma nota em Markdown. Não usa bibliotecas externas. Verificar 100 jogos leva cerca de 3 segundos.
+Script em Python que acompanha as notícias oficiais da Steam dos jogos que você segue e grava cada novidade como uma nota em Markdown. Não usa bibliotecas externas. Verificar 100 jogos leva cerca de 3 segundos, e as promoções são filtradas.
 
 > **Status:** em desenvolvimento (iniciado em 23/12/2026). É um projeto de estudo, escrito à mão, passo a passo.
 
@@ -132,7 +161,8 @@ Script em Python que acompanha as notícias oficiais da Steam dos jogos que voc�
 2. Consulta a API pública de notícias da Steam para cada jogo (8 pedidos ao mesmo tempo, com limite de 10 s cada).
 3. Mantém só os anúncios oficiais (`steam_community_announcements`).
 4. Compara com o `vistos.json`, a lista de notícias já vistas (identificadas pelo `gid`).
-5. Grava uma nota em Markdown para cada notícia nova na pasta `avisos/`.
+5. Ignora promoções (liquidações, descontos, pacotes, "% off") e notícias cujo título já apareceu na mesma execução, o que acontece quando uma publicadora manda o mesmo anúncio para vários jogos dela.
+6. Grava uma nota em Markdown para cada notícia nova que sobrar na pasta `avisos/`.
 
 Na primeira execução (quando o `vistos.json` ainda não existe), tudo é marcado como já visto e nenhuma nota é criada, para você não receber uma enxurrada de notícias antigas. A partir da segunda execução, só o que é realmente novo gera notas.
 
@@ -169,6 +199,7 @@ python vigia.py
 - **Saída:** uma nota por notícia nova, com o nome `avisos/AAAA-MM-DD - <gid>.md`, contendo o cabeçalho (`jogo`, `data`), o título, o resumo e o link. São arquivos Markdown comuns, que abrem no Obsidian ou em qualquer editor.
 - **Console:** `== jogo ==` para cada jogo verificado, `NOVA: título` para cada notícia nova e `Tempo total: N s` no final.
 - **Jogo adicionado depois:** as últimas notícias dele contam como novas na próxima execução e geram notas uma vez. Para evitar isso, apague o `vistos.json` antes de rodar: será tratado como primeira execução.
+- **Filtro de promoções:** controlado por `FILTRAR_PROMOCOES` (`True` por padrão) e pelo padrão `PADRAO_PROMOCAO`, no início do `vigia.py`. Coloque `False` para receber tudo. As notícias ignoradas continuam marcadas como vistas, e o total de ignoradas aparece no fim da execução.
 - `vistos.json` e `avisos/` são arquivos gerados e ficam fora do Git.
 
 ### Importar sua biblioteca da Steam (opcional)
@@ -198,6 +229,29 @@ python puxar_jogos.py
 
 A chave e o SteamID são lidos só das variáveis de ambiente. O script nunca imprime a URL do pedido, porque ela contém a chave.
 
+### Rodar todo dia (Windows)
+
+O `rodar_vigia.bat` executa o `vigia.py` a partir da própria pasta e acrescenta a saída do console ao `vigia.log` (fora do Git). Agende com o Agendador de Tarefas do Windows:
+
+```powershell
+schtasks /Create /SC DAILY /TN "Steam news watcher" /TR "C:\caminho\para\steam-news-watcher\rodar_vigia.bat" /ST 09:00
+```
+
+- Troque o caminho pela pasta real do projeto. Use `where python` para conferir que o `python` está no PATH.
+- Para consultar ou rodar na hora: `schtasks /Query /TN "Steam news watcher"` e `schtasks /Run /TN "Steam news watcher"`. Para remover: `schtasks /Delete /TN "Steam news watcher"`.
+- Se o computador estiver desligado no horário, abra a tarefa no *Agendador de Tarefas* → *Propriedades* → *Configurações* e marque *Executar a tarefa assim que possível após uma inicialização agendada ser perdida*.
+- Rode `python vigia.py` uma vez à mão antes, para o `vistos.json` existir e a primeira execução agendada não ser só de "aprendizado".
+
+### Testes
+
+As funções principais têm testes automáticos que não precisam de internet nem de chave da Steam:
+
+```powershell
+python -m unittest -v
+```
+
+O `test_vigia.py` cobre `separar_novas` e o filtro de promoções (`eh_promocao`); o `test_puxar_jogos.py` cobre `filtrar_por_horas`, `ordenar_por_horas` e `juntar_jogos`.
+
 ### Arquivos do projeto
 
 | Arquivo | O que é | No Git? |
@@ -205,14 +259,18 @@ A chave e o SteamID são lidos só das variáveis de ambiente. O script nunca im
 | `vigia.py` | O vigia de notícias. Rode sempre que quiser verificar novidades. | sim |
 | `puxar_jogos.py` | Importa a sua biblioteca da Steam para o `jogos.json` (opcional). | sim |
 | `jogos.exemplo.json` | Lista de exemplo para copiar. | sim |
+| `rodar_vigia.bat` | Executa o `vigia.py` e registra a saída, para o Agendador de Tarefas. | sim |
+| `test_vigia.py`, `test_puxar_jogos.py` | Testes automáticos. | sim |
 | `jogos.json` | A sua lista pessoal de jogos. | não (ignorado) |
 | `vistos.json` | `gid` de cada notícia já vista. Apague para recomeçar. | não (ignorado) |
 | `avisos/` | As notas em Markdown geradas. | não (ignorado) |
 | `jogos_steam.json` | Relatório da última importação da biblioteca. | não (ignorado) |
+| `vigia.log` | Saída do console das execuções agendadas. | não (ignorado) |
 
 ### Solução de problemas
 
 - **`jogos.json não encontrado`:** copie `jogos.exemplo.json` para `jogos.json` (veja o Início rápido).
+- **A tarefa agendada não roda ou não grava nada:** abra o `vigia.log`; confira o caminho dentro da tarefa e se o `python` está no PATH (`where python`).
 - **Muitas linhas `NOVA:` em uma execução que deveria ser silenciosa:** o `vistos.json` não existe ou está incompleto. Apague-o e rode uma vez para reconstruí-lo; depois rode de novo.
 - **`falhou: ...` em alguns jogos:** problema temporário de rede ou resposta lenta. Rode de novo; o jogo é tentado automaticamente.
 - **O `puxar_jogos.py` diz que falta a chave ou o ID:** defina `STEAM_API_KEY` e `STEAM_ID` e reinicie o terminal e o editor.
@@ -222,17 +280,17 @@ A chave e o SteamID são lidos só das variáveis de ambiente. O script nunca im
 ### Limitações conhecidas
 
 - Só as 3 últimas notícias de cada jogo são verificadas, e o resumo é cortado em 200 caracteres (`count` e `maxlength` na URL do pedido).
-- Os anúncios oficiais incluem promoções e liquidações, e o mesmo anúncio pode aparecer em vários jogos da mesma publicadora, gerando uma nota por jogo.
+- O filtro de promoções se baseia em palavras do título, então pode deixar passar uma promoção incomum ou, raramente, esconder uma notícia real que mencione liquidação. Ajuste o `PADRAO_PROMOCAO` se precisar.
+- Quando o mesmo anúncio aparece em vários jogos, só uma nota é gravada, com o nome do primeiro jogo encontrado.
 - Só funciona com jogos que existem na Steam.
-- Roda quando você manda rodar. Ainda não há agendador embutido.
+- Não tem agendador próprio; use o Agendador de Tarefas, como descrito acima.
 - Os nomes de funções e variáveis estão em português por enquanto.
 
 ### Próximos passos
 
-- Testes automáticos (`unittest`) para as funções principais.
-- Rodar uma vez por dia com o Agendador de Tarefas do Windows.
-- Filtrar promoções e anúncios repetidos.
 - Traduzir os nomes de funções e variáveis para inglês.
+- Escolher os jogos pelo nome em vez do `appid`.
+- Notificação na área de trabalho para notícias novas.
 
 ### Dados e privacidade
 
