@@ -148,7 +148,7 @@ How the project evolved from the first working version to today. The full histor
 | Automatic tests | 0 | 14 |
 | How it runs | by hand | every day, by itself |
 | Promotions and repeated posts | every post became a note | filtered |
-| Commits | 5 | 13 |
+| Commits | 3 | 13 |
 
 | Version | Date | Highlights |
 |---|---|---|
@@ -316,7 +316,7 @@ Como o projeto evoluiu da primeira versão funcional até hoje. O histórico com
 | Testes automáticos | 0 | 14 |
 | Como roda | à mão | todo dia, sozinho |
 | Promoções e notícias repetidas | toda notícia virava nota | filtradas |
-| Commits | 5 | 13 |
+| Commits | 3 | 13 |
 
 | Versão | Data | Destaques |
 |---|---|---|

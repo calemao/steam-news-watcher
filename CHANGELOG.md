@@ -4,6 +4,12 @@ All notable changes to this project are listed here, newest first. / Todas as mu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/) while it is still in `0.x`.
 
+## [Unreleased]
+
+### Fixed
+- The scheduled run could crash on news titles with emojis, because the log used the old Windows encoding; `rodar_vigia.bat` now forces UTF-8. / A execução agendada podia falhar em títulos com emoji, porque o log usava a codificação antiga do Windows; o `rodar_vigia.bat` agora força UTF-8.
+- Commit count of the first version in the README progress table. / Número de commits da primeira versão na tabela de progresso do README.
+
 ## [0.3.0] - 2026-12-29
 
 Faster, safer, tested and scheduled. / Mais rápido, mais seguro, testado e agendado.
