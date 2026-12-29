@@ -47,7 +47,7 @@ python vigia.py
   ]
   ```
 
-- **Output:** one note per new post, named `avisos/YYYY-MM-DD - <gid>.md`, with front matter (`jogo`, `data`), the title, the summary and the link. The notes are plain Markdown, so they open fine in Obsidian or any editor.
+- **Output:** one note per new post, named `avisos/YYYY-MM-DD - <gid>.md`, with front matter (`jogo`, `data`, `tags`), the title, the summary and the link. The notes are plain Markdown, so they open fine in Obsidian or any editor. To write them somewhere else, such as a folder inside your Obsidian vault, set `VIGIA_PASTA_AVISOS` (on Windows: `setx VIGIA_PASTA_AVISOS "C:\path\to\folder"`, then open a new terminal).
 - **Console:** `== game ==` for each game checked, `NOVA: title` for each new post, and `Tempo total: N s` at the end.
 - **A game you add later:** its latest posts count as new on the next run and generate notes once. To avoid that, delete `vistos.json` before the run: it will be treated as a first run.
 - **Promotion filter:** controlled by `FILTRAR_PROMOCOES` (`True` by default) and the pattern `PADRAO_PROMOCAO` at the top of `vigia.py`. Set it to `False` to receive everything. Ignored posts are still marked as seen, and the number of ignored posts is printed at the end of the run.
@@ -141,17 +141,18 @@ python -m unittest -v
 
 How the project evolved from the first working version to today. The full history is in the [changelog](CHANGELOG.md), and each version is tagged under [Releases](https://github.com/calemao/steam-news-watcher/releases).
 
-| | First version (0.1.0) | Now (0.3.0) |
+| | First version (0.1.0) | Now (0.4.0) |
 |---|---|---|
 | Games followed | 4 | 100 (imported from a Steam library) |
 | Time to check 100 games | 19.8 s | 2.7 s |
-| Automatic tests | 0 | 14 |
+| Automatic tests | 0 | 15 |
 | How it runs | by hand | every day, by itself |
 | Promotions and repeated posts | every post became a note | filtered |
-| Commits | 3 | 13 |
+| Commits | 3 | 17 |
 
 | Version | Date | Highlights |
 |---|---|---|
+| 0.4.0 | 2026-12-29 | Notes can go straight into an Obsidian vault |
 | 0.3.0 | 2026-12-29 | Parallel requests, error handling, tests, promotion filter, daily scheduling |
 | 0.2.0 | 2026-12-24 | Import your Steam library |
 | 0.1.0 | 2026-12-23 | First working version, published on GitHub |
@@ -215,7 +216,7 @@ python vigia.py
   ]
   ```
 
-- **Saída:** uma nota por notícia nova, com o nome `avisos/AAAA-MM-DD - <gid>.md`, contendo o cabeçalho (`jogo`, `data`), o título, o resumo e o link. São arquivos Markdown comuns, que abrem no Obsidian ou em qualquer editor.
+- **Saída:** uma nota por notícia nova, com o nome `avisos/AAAA-MM-DD - <gid>.md`, contendo o cabeçalho (`jogo`, `data`, `tags`), o título, o resumo e o link. São arquivos Markdown comuns, que abrem no Obsidian ou em qualquer editor. Para gravar em outro lugar, como uma pasta do seu cofre do Obsidian, defina `VIGIA_PASTA_AVISOS` (no Windows: `setx VIGIA_PASTA_AVISOS "C:\caminho\da\pasta"` e abra um terminal novo).
 - **Console:** `== jogo ==` para cada jogo verificado, `NOVA: título` para cada notícia nova e `Tempo total: N s` no final.
 - **Jogo adicionado depois:** as últimas notícias dele contam como novas na próxima execução e geram notas uma vez. Para evitar isso, apague o `vistos.json` antes de rodar: será tratado como primeira execução.
 - **Filtro de promoções:** controlado por `FILTRAR_PROMOCOES` (`True` por padrão) e pelo padrão `PADRAO_PROMOCAO`, no início do `vigia.py`. Coloque `False` para receber tudo. As notícias ignoradas continuam marcadas como vistas, e o total de ignoradas aparece no fim da execução.
@@ -309,17 +310,18 @@ O `test_vigia.py` cobre `separar_novas` e o filtro de promoções (`eh_promocao`
 
 Como o projeto evoluiu da primeira versão funcional até hoje. O histórico completo está no [changelog](CHANGELOG.md), e cada versão tem uma marcação em [Releases](https://github.com/calemao/steam-news-watcher/releases).
 
-| | Primeira versão (0.1.0) | Agora (0.3.0) |
+| | Primeira versão (0.1.0) | Agora (0.4.0) |
 |---|---|---|
 | Jogos acompanhados | 4 | 100 (importados de uma biblioteca da Steam) |
 | Tempo para verificar 100 jogos | 19,8 s | 2,7 s |
-| Testes automáticos | 0 | 14 |
+| Testes automáticos | 0 | 15 |
 | Como roda | à mão | todo dia, sozinho |
 | Promoções e notícias repetidas | toda notícia virava nota | filtradas |
-| Commits | 3 | 13 |
+| Commits | 3 | 17 |
 
 | Versão | Data | Destaques |
 |---|---|---|
+| 0.4.0 | 29/12/2026 | Avisos direto no cofre do Obsidian |
 | 0.3.0 | 29/12/2026 | Pedidos em paralelo, tratamento de erros, testes, filtro de promoções, execução diária agendada |
 | 0.2.0 | 24/12/2026 | Importar a sua biblioteca da Steam |
 | 0.1.0 | 23/12/2026 | Primeira versão funcional, publicada no GitHub |

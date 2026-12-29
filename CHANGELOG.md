@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-29
+
+Notes go straight to your Obsidian vault. / Os avisos vão direto para o seu cofre do Obsidian.
+
+### Added
+- `VIGIA_PASTA_AVISOS` environment variable chooses where the notes are written (default: `avisos/`). / A variável de ambiente `VIGIA_PASTA_AVISOS` escolhe onde as notas são gravadas (padrão: `avisos/`).
+- A test for the note header (15 tests in total). / Um teste para o cabeçalho da nota (15 testes no total).
+
+### Changed
+- The note header works as Obsidian properties: quoted game name, date and time in one field and the `vigia-steam` tag. / O cabeçalho da nota funciona como propriedades do Obsidian: nome do jogo entre aspas, data e hora em um só campo e a tag `vigia-steam`.
+
 ### Fixed
 - The scheduled run could crash on news titles with emojis, because the log used the old Windows encoding; `rodar_vigia.bat` now forces UTF-8. / A execução agendada podia falhar em títulos com emoji, porque o log usava a codificação antiga do Windows; o `rodar_vigia.bat` agora força UTF-8.
 - Commit count of the first version in the README progress table. / Número de commits da primeira versão na tabela de progresso do README.
