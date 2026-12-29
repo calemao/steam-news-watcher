@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+- An invalid response from a single game could crash the whole run; that game is now skipped and retried next time. / Uma resposta inválida de um único jogo podia derrubar a execução inteira; agora o jogo é pulado e tentado na próxima.
+- Official announcements could be missed, because only 3 news items were requested before filtering by source. The script now asks for up to 10 official announcements. / Anúncios oficiais podiam ser perdidos, porque só 3 notícias eram pedidas antes do filtro por fonte. Agora o script pede até 10 anúncios oficiais.
+
+### Upgrading / Ao atualizar
+- The first run after updating may write notes for older announcements. To avoid it, delete `vistos.json` before running. / A primeira execução depois de atualizar pode gerar notas de anúncios antigos. Para evitar, apague o `vistos.json` antes de rodar.
+
 ## [0.4.0] - 2026-12-29
 
 Notes go straight to your Obsidian vault. / Os avisos vão direto para o seu cofre do Obsidian.

@@ -1,10 +1,10 @@
+import http.client
 import json
 import os
 import re
 import urllib.request
 from datetime import datetime
 import time
-import urllib.error
 from concurrent.futures import ThreadPoolExecutor
 
 
@@ -15,7 +15,7 @@ def ler_jogos(caminho):
 
 
 def buscar_noticias(appid):
-    url = f"https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid={appid}&count=3&maxlength=200"
+    url = f"https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid={appid}&count=10&maxlength=200&feeds=steam_community_announcements"
     with urllib.request.urlopen(url, timeout=10) as resposta:
         texto = resposta.read().decode("utf-8")
 
@@ -46,7 +46,7 @@ def separar_novas(noticias, vistos):
 def buscar_seguro(jogo):
     try:
         return buscar_noticias(jogo["appid"])
-    except (urllib.error.URLError, TimeoutError) as erro:
+    except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError) as erro:
         print("  falhou:", jogo["nome"], erro)
         return None
 

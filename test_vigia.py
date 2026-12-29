@@ -1,3 +1,4 @@
+import http.client
 import os
 import tempfile
 import unittest
@@ -81,6 +82,34 @@ class TestGravarAviso(unittest.TestCase):
         self.assertEqual(linhas[0], "---")
         self.assertEqual(linhas[1], 'jogo: "Teste: Jogo"')
         self.assertEqual(linhas[5], "---")
+
+
+class TestBuscarSeguro(unittest.TestCase):
+    def test_resposta_ruim_nao_derruba_a_rodada(self):
+        jogo = {"nome": "Jogo", "appid": 1}
+        erros = [
+            ValueError("JSON invalido"),
+            KeyError("appnews"),
+            TypeError("formato inesperado"),
+            ConnectionResetError(),
+            http.client.IncompleteRead(b""),
+        ]
+        for erro in erros:
+            with self.subTest(erro=type(erro).__name__):
+                with patch.object(vigia, "buscar_noticias", side_effect=erro):
+                    with patch("builtins.print"):
+                        self.assertIsNone(vigia.buscar_seguro(jogo))
+
+
+class TestBuscarNoticias(unittest.TestCase):
+    def test_pede_so_anuncios_oficiais(self):
+        with patch("urllib.request.urlopen") as abrir:
+            resposta = abrir.return_value.__enter__.return_value
+            resposta.read.return_value = b'{"appnews": {"newsitems": []}}'
+            self.assertEqual(vigia.buscar_noticias(1), [])
+        url = abrir.call_args.args[0]
+        self.assertIn("feeds=steam_community_announcements", url)
+        self.assertIn("count=10", url)
 
 
 if __name__ == "__main__":

@@ -1,15 +1,15 @@
 # steam-news-watcher
 
-A small Python script that watches the official Steam news of the games you follow and saves each new post as a Markdown note. No third-party libraries. Checking 100 games takes about 3 seconds, and promotions are filtered out.
+A small Python script that watches the official Steam news of the games you follow and saves each new post as a Markdown note. No third-party libraries. Checking 100 games takes about 6 seconds, and promotions are filtered out.
 
-> **Status:** work in progress (started on 2026-12-23). It is a learning project, built step by step and written by hand.
+> **Status:** work in progress (started on 2026-12-23). It is a learning project, built step by step.
 
 **Contents:** [How it works](#how-it-works) · [Quick start](#quick-start) · [Usage](#usage) · [Import your Steam library](#import-your-steam-library-optional) · [Project files](#project-files) · [Run it every day](#run-it-every-day-windows) · [Tests](#tests) · [Troubleshooting](#troubleshooting) · [Known limitations](#known-limitations) · [Progress](#progress) · [Roadmap](#roadmap) · [Data and privacy](#data-and-privacy) · [Português](#português)
 
 ## How it works
 
 1. Reads your list of games from `jogos.json`.
-2. Asks Steam's public news API for the latest news of each game (8 requests at the same time, 10 s timeout each).
+2. Asks Steam's public news API for the latest official announcements of each game (up to 10 per game, 8 requests at the same time, 10 s timeout each).
 3. Keeps only the official announcements (`steam_community_announcements`).
 4. Compares them with `vistos.json`, the list of news already seen (identified by `gid`).
 5. Skips promotions (sales, discounts, bundles, "% off") and posts whose title was already seen in the same run, which happens when a publisher sends the same announcement to several of its games.
@@ -17,7 +17,7 @@ A small Python script that watches the official Steam news of the games you foll
 
 On the very first run (when `vistos.json` does not exist yet) everything is marked as seen and no notes are written, so you are not flooded with old news. From the second run on, only genuinely new posts generate notes.
 
-If a request fails (no connection, timeout), that game is skipped with a `falhou:` message. Its news is not marked as seen, so it is tried again on the next run.
+If a request fails (no connection, timeout), or the response is invalid, that game is skipped with a `falhou:` message. Its news is not marked as seen, so it is tried again on the next run.
 
 ## Quick start
 
@@ -101,7 +101,7 @@ The core functions have automatic tests that need no internet and no Steam key:
 python -m unittest -v
 ```
 
-`test_vigia.py` covers `separar_novas` and the promotion filter (`eh_promocao`); `test_puxar_jogos.py` covers `filtrar_por_horas`, `ordenar_por_horas` and `juntar_jogos`.
+`test_vigia.py` covers `separar_novas`, the promotion filter (`eh_promocao`), the note header, the error handling and the request URL; `test_puxar_jogos.py` covers `filtrar_por_horas`, `ordenar_por_horas` and `juntar_jogos`.
 
 ## Project files
 
@@ -130,7 +130,7 @@ python -m unittest -v
 
 ## Known limitations
 
-- Only the 3 latest news items of each game are checked, and the summary is cut at 200 characters (`count` and `maxlength` in the request URL).
+- Only the 10 latest official announcements of each game are checked, and the summary is cut at 200 characters (`count` and `maxlength` in the request URL).
 - The promotion filter is based on words in the title, so it can miss an unusual promotion or, rarely, hide a real post that mentions a sale. Tune `PADRAO_PROMOCAO` if needed.
 - When the same announcement appears for several games, only one note is written, and it names the first game found.
 - Only games that exist on Steam are supported.
@@ -144,11 +144,11 @@ How the project evolved from the first working version to today. The full histor
 | | First version (0.1.0) | Now (0.4.0) |
 |---|---|---|
 | Games followed | 4 | 100 (imported from a Steam library) |
-| Time to check 100 games | 19.8 s | 2.7 s |
-| Automatic tests | 0 | 15 |
+| Time to check 100 games | 19.8 s | 6.0 s |
+| Automatic tests | 0 | 17 |
 | How it runs | by hand | every day, by itself |
 | Promotions and repeated posts | every post became a note | filtered |
-| Commits | 3 | 17 |
+| Commits | 3 | 18 |
 
 | Version | Date | Highlights |
 |---|---|---|
@@ -171,14 +171,14 @@ Only public data is used, plus your own Steam library if you choose to import it
 
 ## Português
 
-Script em Python que acompanha as notícias oficiais da Steam dos jogos que você segue e grava cada novidade como uma nota em Markdown. Não usa bibliotecas externas. Verificar 100 jogos leva cerca de 3 segundos, e as promoções são filtradas.
+Script em Python que acompanha as notícias oficiais da Steam dos jogos que você segue e grava cada novidade como uma nota em Markdown. Não usa bibliotecas externas. Verificar 100 jogos leva cerca de 6 segundos, e as promoções são filtradas.
 
-> **Status:** em desenvolvimento (iniciado em 23/12/2026). É um projeto de estudo, escrito à mão, passo a passo.
+> **Status:** em desenvolvimento (iniciado em 23/12/2026). É um projeto de estudo, feito passo a passo.
 
 ### Como funciona
 
 1. Lê a sua lista de jogos em `jogos.json`.
-2. Consulta a API pública de notícias da Steam para cada jogo (8 pedidos ao mesmo tempo, com limite de 10 s cada).
+2. Consulta a API pública de notícias da Steam e pede os anúncios oficiais de cada jogo (até 10 por jogo, 8 pedidos ao mesmo tempo, com limite de 10 s cada).
 3. Mantém só os anúncios oficiais (`steam_community_announcements`).
 4. Compara com o `vistos.json`, a lista de notícias já vistas (identificadas pelo `gid`).
 5. Ignora promoções (liquidações, descontos, pacotes, "% off") e notícias cujo título já apareceu na mesma execução, o que acontece quando uma publicadora manda o mesmo anúncio para vários jogos dela.
@@ -186,7 +186,7 @@ Script em Python que acompanha as notícias oficiais da Steam dos jogos que voc�
 
 Na primeira execução (quando o `vistos.json` ainda não existe), tudo é marcado como já visto e nenhuma nota é criada, para você não receber uma enxurrada de notícias antigas. A partir da segunda execução, só o que é realmente novo gera notas.
 
-Se um pedido falhar (sem conexão, tempo esgotado), o jogo é pulado com a mensagem `falhou:`. As notícias dele não são marcadas como vistas, então ele é tentado de novo na próxima execução.
+Se um pedido falhar (sem conexão, tempo esgotado, resposta inválida), o jogo é pulado com a mensagem `falhou:`. As notícias dele não são marcadas como vistas, então ele é tentado de novo na próxima execução.
 
 ### Início rápido
 
@@ -270,7 +270,7 @@ As funções principais têm testes automáticos que não precisam de internet n
 python -m unittest -v
 ```
 
-O `test_vigia.py` cobre `separar_novas` e o filtro de promoções (`eh_promocao`); o `test_puxar_jogos.py` cobre `filtrar_por_horas`, `ordenar_por_horas` e `juntar_jogos`.
+O `test_vigia.py` cobre `separar_novas`, o filtro de promoções (`eh_promocao`), o cabeçalho da nota, o tratamento de erros e a URL do pedido; o `test_puxar_jogos.py` cobre `filtrar_por_horas`, `ordenar_por_horas` e `juntar_jogos`.
 
 ### Arquivos do projeto
 
@@ -299,7 +299,7 @@ O `test_vigia.py` cobre `separar_novas` e o filtro de promoções (`eh_promocao`
 
 ### Limitações conhecidas
 
-- Só as 3 últimas notícias de cada jogo são verificadas, e o resumo é cortado em 200 caracteres (`count` e `maxlength` na URL do pedido).
+- Só os 10 últimos anúncios oficiais de cada jogo são verificados, e o resumo é cortado em 200 caracteres (`count` e `maxlength` na URL do pedido).
 - O filtro de promoções se baseia em palavras do título, então pode deixar passar uma promoção incomum ou, raramente, esconder uma notícia real que mencione liquidação. Ajuste o `PADRAO_PROMOCAO` se precisar.
 - Quando o mesmo anúncio aparece em vários jogos, só uma nota é gravada, com o nome do primeiro jogo encontrado.
 - Só funciona com jogos que existem na Steam.
@@ -313,11 +313,11 @@ Como o projeto evoluiu da primeira versão funcional até hoje. O histórico com
 | | Primeira versão (0.1.0) | Agora (0.4.0) |
 |---|---|---|
 | Jogos acompanhados | 4 | 100 (importados de uma biblioteca da Steam) |
-| Tempo para verificar 100 jogos | 19,8 s | 2,7 s |
-| Testes automáticos | 0 | 15 |
+| Tempo para verificar 100 jogos | 19,8 s | 6,0 s |
+| Testes automáticos | 0 | 17 |
 | Como roda | à mão | todo dia, sozinho |
 | Promoções e notícias repetidas | toda notícia virava nota | filtradas |
-| Commits | 3 | 17 |
+| Commits | 3 | 18 |
 
 | Versão | Data | Destaques |
 |---|---|---|
