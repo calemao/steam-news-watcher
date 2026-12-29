@@ -2,7 +2,10 @@ import json
 import os
 import urllib.request
 from datetime import datetime
-
+import time
+import urllib.error
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
 
 def ler_jogos(caminho):
     with open(caminho, encoding="utf-8") as arquivo:
@@ -11,13 +14,13 @@ def ler_jogos(caminho):
 
 
 lista = ler_jogos("jogos.json")
-for jogo in lista:
-    print(jogo["nome"], "->", jogo["appid"])
+## for jogo in lista:
+##    print(jogo["nome"], "->", jogo["appid"])
 
 
 def buscar_noticias(appid):
     url = f"https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid={appid}&count=3&maxlength=200"
-    with urllib.request.urlopen(url) as resposta:
+    with urllib.request.urlopen(url, timeout= 10) as resposta:
         texto = resposta.read().decode("utf-8")
 
     dados = json.loads(texto)
@@ -42,6 +45,13 @@ def separar_novas(noticias, vistos):
         if noticia["gid"] not in vistos:
             novas.append(noticia)
     return novas
+
+def buscar_seguro(jogo):
+    try:
+        return buscar_noticias(jogo["appid"])
+    except (urllib.error.URLError, TimeoutError) as erro:
+        print("  falhou:", jogo["nome"], erro)
+        return None
 
 
 PASTA_AVISOS = "avisos"
@@ -76,10 +86,17 @@ CAMINHO_VISTOS = "vistos.json"
 primeira_vez = not os.path.exists(CAMINHO_VISTOS)
 vistos = ler_vistos(CAMINHO_VISTOS)
 
-for jogo in lista:
+inicio = time.perf_counter()
+
+with ThreadPoolExecutor(max_workers=8) as executor:
+    resultados = list(executor.map(buscar_seguro, lista))
+
+for jogo, noticias in zip(lista, resultados):
     print("==", jogo["nome"], "==")
+    if noticias is None:
+        continue
     oficiais = []
-    for noticia in buscar_noticias(jogo["appid"]):
+    for noticia in noticias:
         if noticia["feedname"] == "steam_community_announcements":
             oficiais.append(noticia)
     for noticia in separar_novas(oficiais, vistos):
@@ -89,3 +106,5 @@ for jogo in lista:
             gravar_aviso(jogo, noticia)
 
 salvar_vistos(CAMINHO_VISTOS, vistos)
+print(f"Tempo total: {time.perf_counter() - inicio:.1f} s")
+
