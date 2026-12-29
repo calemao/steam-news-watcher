@@ -1,6 +1,6 @@
 import unittest
 
-from vigia import separar_novas
+from vigia import separar_novas, eh_promocao
 
 
 class TestSepararNovas(unittest.TestCase):
@@ -26,6 +26,34 @@ class TestSepararNovas(unittest.TestCase):
     def test_sem_noticias_devolve_lista_vazia(self):
         novas = separar_novas([], {"1"})
         self.assertEqual(novas, [])
+
+
+class TestEhPromocao(unittest.TestCase):
+    def test_reconhece_promocoes(self):
+        titulos = [
+            "Victoria 3 - 2026 Winter Sale",
+            "God of War (2018) is 60% Off During the Steam Winter Sale",
+            "Save 80% on A Way Out!",
+            "Save up to 90% this holiday season!",
+            "Activision Black Friday Sale",
+            "Jurassic World Evolution 3 is 33% off!",
+            "Skybound Games Ultimate RK Steam Bundle on Sale!",
+        ]
+        for titulo in titulos:
+            with self.subTest(titulo=titulo):
+                self.assertTrue(eh_promocao(titulo))
+
+    def test_nao_marca_novidades_de_verdade(self):
+        titulos = [
+            "Hotfix 1.0.32",
+            "Hogwarts Legacy PC Patch – December 1st, 2026",
+            "Diablo IV | Season of Tyrael's Gambit | Season 16 Now Live!",
+            "SMITE 2 is now FREE TO PLAY!",
+            "Counter-Strike 2 Update",
+        ]
+        for titulo in titulos:
+            with self.subTest(titulo=titulo):
+                self.assertFalse(eh_promocao(titulo))
 
 
 if __name__ == "__main__":

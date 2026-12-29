@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import urllib.request
 from datetime import datetime
 import time
@@ -50,6 +51,17 @@ def buscar_seguro(jogo):
         return None
 
 
+FILTRAR_PROMOCOES = True
+PADRAO_PROMOCAO = re.compile(
+    r"\d+%\s*off|save (up to )?\d+%|\bsales?\b|discount|savings|\bdeals?\b|black friday|bundle",
+    re.IGNORECASE,
+)
+
+
+def eh_promocao(titulo):
+    return PADRAO_PROMOCAO.search(titulo) is not None
+
+
 PASTA_AVISOS = "avisos"
 
 
@@ -94,6 +106,9 @@ def main():
     with ThreadPoolExecutor(max_workers=8) as executor:
         resultados = list(executor.map(buscar_seguro, lista))
 
+    titulos_da_rodada = set()
+    ignoradas = 0
+
     for jogo, noticias in zip(lista, resultados):
         print("==", jogo["nome"], "==")
         if noticias is None:
@@ -104,11 +119,21 @@ def main():
                 oficiais.append(noticia)
         for noticia in separar_novas(oficiais, vistos):
             vistos.add(noticia["gid"])
-            if not primeira_vez:
-                print("NOVA:", noticia["title"])
-                gravar_aviso(jogo, noticia)
+            if primeira_vez:
+                continue
+            if FILTRAR_PROMOCOES and eh_promocao(noticia["title"]):
+                ignoradas += 1
+                continue
+            if noticia["title"] in titulos_da_rodada:
+                ignoradas += 1
+                continue
+            titulos_da_rodada.add(noticia["title"])
+            print("NOVA:", noticia["title"])
+            gravar_aviso(jogo, noticia)
 
     salvar_vistos(CAMINHO_VISTOS, vistos)
+    if ignoradas:
+        print(f"{ignoradas} notícias ignoradas (promoções ou repetidas).")
     print(f"Tempo total: {time.perf_counter() - inicio:.1f} s")
 
 
