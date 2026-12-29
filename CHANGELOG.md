@@ -1,0 +1,42 @@
+# Changelog / Histórico de versões
+
+All notable changes to this project are listed here, newest first. / Todas as mudanças importantes do projeto, da mais nova para a mais antiga.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/) while it is still in `0.x`.
+
+## [0.3.0] - 2026-12-29
+
+Faster, safer, tested and scheduled. / Mais rápido, mais seguro, testado e agendado.
+
+### Added
+- Requests to Steam run in parallel (8 at a time) with a 10 s timeout; checking 100 games dropped from 19.8 s to about 2.7 s. / Pedidos em paralelo (8 por vez) com limite de 10 s; verificar 100 jogos caiu de 19,8 s para cerca de 2,7 s.
+- Games that fail to answer are skipped and retried on the next run. / Jogos que não respondem são pulados e tentados de novo na próxima execução.
+- Promotion filter (`FILTRAR_PROMOCOES`) and one note per repeated announcement. / Filtro de promoções e uma nota só por anúncio repetido.
+- 14 automatic tests (`python -m unittest -v`). / 14 testes automáticos.
+- `rodar_vigia.bat` to run the watcher every day with the Windows Task Scheduler, logging to `vigia.log`. / `rodar_vigia.bat` para rodar todo dia no Agendador de Tarefas do Windows, com registro em `vigia.log`.
+- `jogos.exemplo.json` as a starting list. / `jogos.exemplo.json` como lista inicial.
+- Friendly message when `jogos.json` is missing. / Mensagem clara quando falta o `jogos.json`.
+- Complete README in English and Portuguese. / README completo em inglês e português.
+
+### Changed
+- `vigia.py` and `puxar_jogos.py` have a `main()` and can be imported without running. / `vigia.py` e `puxar_jogos.py` têm `main()` e podem ser importados sem executar.
+- `jogos.json` (your personal list) is no longer tracked by Git. / O `jogos.json` (sua lista pessoal) deixou de ser versionado.
+
+## [0.2.0] - 2026-12-24
+
+Import your Steam library. / Importar a biblioteca da Steam.
+
+### Added
+- `puxar_jogos.py`: reads the owned games from Steam's Web API, filters by hours played (12 h by default) and merges them into `jogos.json` without duplicates. / Lê os jogos da conta pela Web API da Steam, filtra por horas jogadas (12 h por padrão) e junta ao `jogos.json` sem duplicar.
+- The key and the SteamID come from environment variables (`STEAM_API_KEY`, `STEAM_ID`). / A chave e o SteamID vêm de variáveis de ambiente.
+- README section "Import your Steam library". / Seção do README sobre a importação.
+
+## [0.1.0] - 2026-12-23
+
+First working version. / Primeira versão funcional.
+
+### Added
+- `vigia.py`: reads a list of games, asks Steam's public news API for the official announcements and detects which ones are new. / Lê uma lista de jogos, consulta a API pública de notícias da Steam e detecta as novas.
+- `vistos.json` remembers what was already seen; the first run only learns and writes nothing. / Memória do que já foi visto; a primeira execução só aprende.
+- One Markdown note per new post in `avisos/`. / Uma nota em Markdown por notícia nova.
+- First public release on GitHub with a bilingual README. / Primeira publicação no GitHub com README bilíngue.

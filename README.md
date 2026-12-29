@@ -4,7 +4,7 @@ A small Python script that watches the official Steam news of the games you foll
 
 > **Status:** work in progress (started on 2026-12-23). It is a learning project, built step by step and written by hand.
 
-**Contents:** [How it works](#how-it-works) · [Quick start](#quick-start) · [Usage](#usage) · [Import your Steam library](#import-your-steam-library-optional) · [Project files](#project-files) · [Run it every day](#run-it-every-day-windows) · [Tests](#tests) · [Troubleshooting](#troubleshooting) · [Known limitations](#known-limitations) · [Roadmap](#roadmap) · [Data and privacy](#data-and-privacy) · [Português](#português)
+**Contents:** [How it works](#how-it-works) · [Quick start](#quick-start) · [Usage](#usage) · [Import your Steam library](#import-your-steam-library-optional) · [Project files](#project-files) · [Run it every day](#run-it-every-day-windows) · [Tests](#tests) · [Troubleshooting](#troubleshooting) · [Known limitations](#known-limitations) · [Progress](#progress) · [Roadmap](#roadmap) · [Data and privacy](#data-and-privacy) · [Português](#português)
 
 ## How it works
 
@@ -136,6 +136,25 @@ python -m unittest -v
 - Only games that exist on Steam are supported.
 - It has no scheduler of its own; use the Task Scheduler as described above.
 - Names of functions and variables are in Portuguese for now.
+
+## Progress
+
+How the project evolved from the first working version to today. The full history is in the [changelog](CHANGELOG.md), and each version is tagged under [Releases](https://github.com/calemao/steam-news-watcher/releases).
+
+| | First version (0.1.0) | Now (0.3.0) |
+|---|---|---|
+| Games followed | 4 | 100 (imported from a Steam library) |
+| Time to check 100 games | 19.8 s | 2.7 s |
+| Automatic tests | 0 | 14 |
+| How it runs | by hand | every day, by itself |
+| Promotions and repeated posts | every post became a note | filtered |
+| Commits | 5 | 13 |
+
+| Version | Date | Highlights |
+|---|---|---|
+| 0.3.0 | 2026-12-29 | Parallel requests, error handling, tests, promotion filter, daily scheduling |
+| 0.2.0 | 2026-12-24 | Import your Steam library |
+| 0.1.0 | 2026-12-23 | First working version, published on GitHub |
 
 ## Roadmap
 
@@ -285,6 +304,25 @@ O `test_vigia.py` cobre `separar_novas` e o filtro de promoções (`eh_promocao`
 - Só funciona com jogos que existem na Steam.
 - Não tem agendador próprio; use o Agendador de Tarefas, como descrito acima.
 - Os nomes de funções e variáveis estão em português por enquanto.
+
+### Progresso
+
+Como o projeto evoluiu da primeira versão funcional até hoje. O histórico completo está no [changelog](CHANGELOG.md), e cada versão tem uma marcação em [Releases](https://github.com/calemao/steam-news-watcher/releases).
+
+| | Primeira versão (0.1.0) | Agora (0.3.0) |
+|---|---|---|
+| Jogos acompanhados | 4 | 100 (importados de uma biblioteca da Steam) |
+| Tempo para verificar 100 jogos | 19,8 s | 2,7 s |
+| Testes automáticos | 0 | 14 |
+| Como roda | à mão | todo dia, sozinho |
+| Promoções e notícias repetidas | toda notícia virava nota | filtradas |
+| Commits | 5 | 13 |
+
+| Versão | Data | Destaques |
+|---|---|---|
+| 0.3.0 | 29/12/2026 | Pedidos em paralelo, tratamento de erros, testes, filtro de promoções, execução diária agendada |
+| 0.2.0 | 24/12/2026 | Importar a sua biblioteca da Steam |
+| 0.1.0 | 23/12/2026 | Primeira versão funcional, publicada no GitHub |
 
 ### Próximos passos
 
