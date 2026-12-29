@@ -62,21 +62,22 @@ def eh_promocao(titulo):
     return PADRAO_PROMOCAO.search(titulo) is not None
 
 
-PASTA_AVISOS = "avisos"
+PASTA_AVISOS = os.environ.get("VIGIA_PASTA_AVISOS", "avisos")
 
 
 def gravar_aviso(jogo, noticia):
     os.makedirs(PASTA_AVISOS, exist_ok=True)
     momento = datetime.fromtimestamp(noticia["date"])
-    data = datetime.fromtimestamp(noticia["date"]).strftime("%Y-%m-%d")
+    data = momento.strftime("%Y-%m-%d")
     hora = momento.strftime("%H:%M")
+    nome = json.dumps(jogo["nome"], ensure_ascii=False)
     caminho = os.path.join(PASTA_AVISOS, f"{data} - {noticia['gid']}.md")
     texto = f"""---
-jogo: {jogo["nome"]}
-data: {data} {hora}
---- 
-
-
+jogo: {nome}
+data: {data}T{hora}
+tags:
+  - vigia-steam
+---
 
 # {noticia["title"]}
 

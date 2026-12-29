@@ -1,5 +1,9 @@
+import os
+import tempfile
 import unittest
+from unittest.mock import patch
 
+import vigia
 from vigia import separar_novas, eh_promocao
 
 
@@ -54,6 +58,29 @@ class TestEhPromocao(unittest.TestCase):
         for titulo in titulos:
             with self.subTest(titulo=titulo):
                 self.assertFalse(eh_promocao(titulo))
+
+
+class TestGravarAviso(unittest.TestCase):
+    def test_cabecalho_da_nota(self):
+        jogo = {"nome": "Teste: Jogo"}
+        noticia = {
+            "date": 1798581600,
+            "gid": "1",
+            "title": "Titulo",
+            "contents": "Resumo",
+            "url": "https://exemplo.com",
+        }
+        with tempfile.TemporaryDirectory() as pasta:
+            with patch.object(vigia, "PASTA_AVISOS", pasta):
+                vigia.gravar_aviso(jogo, noticia)
+            arquivos = os.listdir(pasta)
+            self.assertEqual(len(arquivos), 1)
+            with open(os.path.join(pasta, arquivos[0]), encoding="utf-8") as arquivo:
+                linhas = arquivo.read().split("\n")
+
+        self.assertEqual(linhas[0], "---")
+        self.assertEqual(linhas[1], 'jogo: "Teste: Jogo"')
+        self.assertEqual(linhas[5], "---")
 
 
 if __name__ == "__main__":
